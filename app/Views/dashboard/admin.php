@@ -114,7 +114,7 @@ $overdueChart = [
                         <thead class="table-light"><tr><th scope="col">Document</th><th scope="col">Route</th><th scope="col" class="d-none d-md-table-cell">Sent by</th><th scope="col">Waiting</th></tr></thead>
                         <tbody>
                         <?php foreach ($stuck as $d): ?>
-                            <tr class="row-stuck">
+                            <tr class="row-stuck" data-href="<?= e(url("/documents/{$d['id']}")) ?>">
                                 <td>
                                     <a class="font-monospace" href="<?= e(url("/documents/{$d['id']}")) ?>"><?= e($d['tracking_no']) ?></a>
                                     <?php if ($d['priority'] === 'urgent'): ?><span class="badge text-bg-danger">Urgent</span><?php endif; ?>

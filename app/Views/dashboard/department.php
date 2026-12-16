@@ -79,7 +79,7 @@ $actionVerb = ['send' => 'sent', 'forward' => 'forwarded', 'return' => 'returned
                             <thead class="table-light"><tr><th scope="col">Document</th><th scope="col">Held by</th><th scope="col">Due</th><th scope="col">Overdue by</th></tr></thead>
                             <tbody>
                             <?php foreach ($overdueList as $d): ?>
-                                <tr>
+                                <tr data-href="<?= e(url("/documents/{$d['id']}")) ?>">
                                     <td>
                                         <a class="font-monospace" href="<?= e(url("/documents/{$d['id']}")) ?>"><?= e($d['tracking_no']) ?></a>
                                         <div class="text-body-secondary text-truncate dash-title"><?= e($d['title']) ?></div>
@@ -123,7 +123,7 @@ $actionVerb = ['send' => 'sent', 'forward' => 'forwarded', 'return' => 'returned
                             <tbody>
                             <?php foreach ($awaiting as $m):
                                 $stuck = seconds_since($m['sent_at']) > $alertHours * 3600; ?>
-                                <tr class="<?= $stuck ? 'row-stuck' : '' ?>">
+                                <tr class="<?= $stuck ? 'row-stuck' : '' ?>" data-href="<?= e(url("/documents/{$m['document_id']}")) ?>">
                                     <td class="text-center"><input class="form-check-input" type="checkbox" name="document_ids[]" value="<?= e($m['document_id']) ?>" aria-label="Select <?= e($m['tracking_no']) ?>"></td>
                                     <td>
                                         <a class="font-monospace" href="<?= e(url("/documents/{$m['document_id']}")) ?>"><?= e($m['tracking_no']) ?></a>
@@ -160,7 +160,7 @@ $actionVerb = ['send' => 'sent', 'forward' => 'forwarded', 'return' => 'returned
                             'recalled' => 'recalled by ' . $m['from_code'],
                             default => $actionVerb[$m['action']] . ' ' . $m['from_code'] . ' → ' . $m['to_code'],
                         }; ?>
-                        <li class="list-group-item d-flex gap-2 align-items-start">
+                        <li class="list-group-item d-flex gap-2 align-items-start" data-href="<?= e(url("/documents/{$m['document_id']}")) ?>">
                             <i class="bi <?= $incoming ? 'bi-box-arrow-in-down-right text-success' : 'bi-box-arrow-up-right text-primary' ?> mt-1" aria-hidden="true"></i>
                             <div class="min-w-0 flex-grow-1">
                                 <a class="font-monospace" href="<?= e(url("/documents/{$m['document_id']}")) ?>"><?= e($m['tracking_no']) ?></a>

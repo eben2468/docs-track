@@ -184,7 +184,7 @@ $isIncoming = $tab === 'incoming';
                     default => $r['created_at'],
                 };
                 $rowClass = $overdue ? 'row-overdue' : ($stuck ? 'row-stuck' : ''); ?>
-                <tr class="<?= $rowClass ?>">
+                <tr class="<?= $rowClass ?>" data-href="<?= e(url("/documents/{$r['id']}")) ?>">
                     <?php if ($isIncoming): ?>
                         <td class="text-center">
                             <input class="form-check-input" type="checkbox" name="document_ids[]" value="<?= e($r['id']) ?>" aria-label="Select <?= e($r['tracking_no']) ?>">
@@ -201,7 +201,7 @@ $isIncoming = $tab === 'incoming';
                     </td>
                     <td>
                         <?php if ($r['confidentiality'] === 'confidential'): ?><i class="bi bi-lock-fill text-body-secondary" title="Confidential" aria-label="Confidential"></i><?php endif; ?>
-                        <?= e($r['title']) ?>
+                        <a class="doc-title" href="<?= e(url("/documents/{$r['id']}")) ?>"><?= e($r['title']) ?></a>
                         <div class="small text-body-secondary"><?= e($r['type_name']) ?><?php if ($isIncoming && (int) $r['om_to_user_id'] === $userId): ?> · <span class="badge text-bg-info">For you</span><?php endif; ?></div>
                         <?php if ($isIncoming && $r['om_note']): ?><div class="small fst-italic">“<?= e($r['om_note']) ?>” — <?= e($r['om_from_user']) ?>, <?= e($r['om_from_code']) ?></div><?php endif; ?>
                     </td>

@@ -176,6 +176,35 @@
         });
     }
 
+    /*
+     * <tr data-href="/documents/1">: clicking anywhere on the row opens the page; Ctrl/Cmd or
+     * middle click opens a new tab. Links, controls, checkbox cells and text selection are left
+     * alone. Each row also has a normal link for keyboard users.
+     */
+    var openRow = function (event) {
+        var row = event.target.closest('[data-href]');
+        if (!row || event.defaultPrevented || event.button > 1 || event.target.closest('a, button, input, select, textarea, label')) {
+            return;
+        }
+        var cell = event.target.closest('td');
+        if ((cell && cell.querySelector('input')) || String(window.getSelection()) !== '') {
+            return;
+        }
+        if (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey) {
+            window.open(row.getAttribute('data-href'), '_blank', 'noopener');
+        } else {
+            window.location.href = row.getAttribute('data-href');
+        }
+    };
+    document.addEventListener('click', openRow);
+    document.addEventListener('auxclick', openRow);
+    document.addEventListener('mousedown', function (event) {
+        // Stop the browser's middle-click scrolling from swallowing the click on a row.
+        if (event.button === 1 && event.target.closest('[data-href]') && !event.target.closest('a')) {
+            event.preventDefault();
+        }
+    });
+
     /* "Select all" checkbox: <input type="checkbox" data-check-all="name[]">. */
     document.addEventListener('change', function (event) {
         var name = event.target.getAttribute && event.target.getAttribute('data-check-all');
