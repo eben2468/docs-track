@@ -161,6 +161,9 @@ e.g. VVU-REG-2026-00042   VVU-BUR-2026-00007
 - Stored **outside the web root** (`storage/uploads/{year}/{month}/`) under a random file name. The original name is kept in the DB.
 - Downloaded only through a controller that checks permission. MIME type checked with `finfo`, not the file extension.
 - Holder-department users can add attachments at any stage before completion. Attachments are never deleted (soft-hide by Admin only).
+- **View in the system:** anyone who may view the document can open its files in the browser, including the destination department before it receives the document. PDF, JPG and PNG are shown as they are; DOCX and XLSX as a text-and-tables preview.
+- **Signed/updated copies:** the holder department can download a file, sign or edit it, and upload the new copy before sending it on. The newest copy is the current one; earlier copies are kept and stay viewable.
+- **Notes:** the holder department can attach notes (up to 5,000 characters) on the document page or while sending/forwarding. Every department on the route can read them; they cannot be edited or deleted.
 
 ### FR-6 Send / Forward / Return / Recall
 - **Send/Forward form:** destination department* (searchable dropdown, excluding own dept), specific recipient (optional, filtered to that dept's users), action note* (e.g. "For your approval", "For your information", "Please treat"), due date (defaults to today + document type SLA in working days).
@@ -256,6 +259,10 @@ Overdue and stuck documents are highlighted in red/amber in all lists.
 | POST | `/documents/{id}/complete` | Complete |
 | POST | `/documents/{id}/cancel` | Cancel draft |
 | POST | `/documents/{id}/attachments` | Upload attachment |
+| POST | `/documents/{id}/notes` | Attach a note |
+| GET | `/attachments/{id}/view` | View a file in the system |
+| GET | `/attachments/{id}/file` | PDF/image shown by the viewer |
+| POST | `/attachments/{id}/versions` | Upload a signed/updated copy |
 | GET | `/attachments/{id}/download` | Secure download |
 | GET | `/scan` | Camera QR scanner page (mobile) |
 | GET | `/notifications` | Notifications list |
@@ -414,6 +421,7 @@ CREATE TABLE document_movements (
 CREATE TABLE attachments (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   document_id INT UNSIGNED NOT NULL,
+  version_of INT UNSIGNED NULL, -- first copy's ID for a re-uploaded (e.g. signed) copy
   original_name VARCHAR(255) NOT NULL,
   stored_path VARCHAR(255) NOT NULL,
   mime_type VARCHAR(100) NOT NULL,
@@ -422,7 +430,21 @@ CREATE TABLE attachments (
   is_hidden TINYINT(1) NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (document_id) REFERENCES documents(id),
+  FOREIGN KEY (version_of) REFERENCES attachments(id),
   FOREIGN KEY (uploaded_by) REFERENCES users(id)
+);
+
+CREATE TABLE document_notes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  document_id INT UNSIGNED NOT NULL,
+  department_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  body TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (document_id) REFERENCES documents(id),
+  FOREIGN KEY (department_id) REFERENCES departments(id),
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  INDEX (document_id, id)
 );
 
 CREATE TABLE notifications (

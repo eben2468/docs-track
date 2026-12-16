@@ -72,6 +72,23 @@ a.font-monospace { font-weight: 600; font-size: .92em; }
 
 .text-body-secondary { color: var(--dts-muted) !important; }
 
+/* Rows that open a document when clicked anywhere (data-href, see app.js) */
+[data-href] { cursor: pointer; }
+[data-href] > td:has(> .form-check-input) { cursor: default; }
+/* Bootstrap paints the hover colour over the cell background, so set its variable for the row. */
+tr[data-href] { --bs-table-hover-bg: #e9f0fb; }
+tr.row-overdue[data-href] { --bs-table-hover-bg: #ffe4e0; }
+tr.row-stuck[data-href] { --bs-table-hover-bg: #fff0c2; }
+tr[data-href]:hover > td { background-color: var(--bs-table-hover-bg) !important; }
+li[data-href]:hover { background-color: #eef3fb; }
+a.doc-title { color: inherit; }
+
+/* Attachment viewer */
+.file-viewer { display: block; width: 100%; height: 78vh; border: 0; background: var(--dts-subtle); }
+.file-preview { max-width: 60rem; }
+.file-preview-item { position: relative; padding-left: 1.25rem; }
+.file-preview-item::before { content: "•"; position: absolute; left: .35rem; }
+
 .text-prewrap { white-space: pre-wrap; }
 
 .min-w-0 { min-width: 0; }

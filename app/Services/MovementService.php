@@ -45,6 +45,7 @@ final class MovementService
         private readonly WorkingDayService $workingDays = new WorkingDayService(),
         private readonly NotificationService $notifications = new NotificationService(),
         private readonly AuditService $audit = new AuditService(),
+        private readonly DocumentNoteService $notes = new DocumentNoteService(),
         ?Database $db = null,
     ) {
         $this->db = $db ?? Database::instance();
@@ -53,7 +54,7 @@ final class MovementService
     /**
      * Send a draft to another department (draft → in_transit). Returns the movement ID.
      *
-     * @param array{to_department_id: int, to_user_id?: ?int, note: string, due_date?: ?string} $input
+     * @param array{to_department_id: int, to_user_id?: ?int, note: string, due_date?: ?string, document_note?: ?string} $input
      * @param array<string, mixed> $user
      */
     public function send(int $documentId, array $input, array $user): int
@@ -64,7 +65,7 @@ final class MovementService
     /**
      * Forward a received document to another department (received → in_transit).
      *
-     * @param array{to_department_id: int, to_user_id?: ?int, note: string, due_date?: ?string} $input
+     * @param array{to_department_id: int, to_user_id?: ?int, note: string, due_date?: ?string, document_note?: ?string} $input
      * @param array<string, mixed> $user
      */
     public function forward(int $documentId, array $input, array $user): int
@@ -305,9 +306,10 @@ final class MovementService
     }
 
     /**
-     * Shared body of send() and forward().
+     * Shared body of send() and forward(). An optional document_note is saved on the document
+     * in the same transaction, so it is kept only if the send succeeds.
      *
-     * @param array{to_department_id: int, to_user_id?: ?int, note: string, due_date?: ?string} $input
+     * @param array{to_department_id: int, to_user_id?: ?int, note: string, due_date?: ?string, document_note?: ?string} $input
      * @param array<string, mixed> $user
      */
     private function dispatch(int $documentId, string $action, string $requiredStatus, array $input, array $user): int
@@ -330,6 +332,11 @@ final class MovementService
             }
             if (!$this->policy->canSend($user, $document, null)) {
                 throw new ServiceException('Only the department currently holding this document can ' . ($action === 'send' ? 'send' : 'forward') . ' it.');
+            }
+
+            $documentNote = (string) ($input['document_note'] ?? '');
+            if (trim($documentNote) !== '') {
+                $this->notes->record($document, $documentNote, $user, 'document_note');
             }
 
             return $this->createMovement(

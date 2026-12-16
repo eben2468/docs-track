@@ -8,9 +8,11 @@ use App\Models\Attachment;
 use App\Models\Department;
 use App\Models\Document;
 use App\Models\DocumentMovement;
+use App\Models\DocumentNote;
 use App\Models\DocumentType;
 use App\Policies\DocumentPolicy;
 use App\Services\AuditService;
+use App\Services\DocumentNoteService;
 use App\Services\DocumentService;
 use App\Services\MovementService;
 use App\Services\QrService;
@@ -100,7 +102,8 @@ final class DocumentController extends Controller
         return $this->view('documents/show', [
             'title' => $document['tracking_no'],
             'document' => $document,
-            'attachments' => (new Attachment())->forDocument($docId, $policy->canManageHiddenAttachments($user)),
+            'attachments' => (new Attachment())->groupedForDocument($docId, $policy->canManageHiddenAttachments($user)),
+            'notes' => (new DocumentNote())->forDocument($docId),
             'history' => $history,
             'openMovement' => $openDetailed,
             'cameFrom' => $cameFrom,
@@ -169,6 +172,23 @@ final class DocumentController extends Controller
         }
 
         return Response::redirect("/documents/{$document['id']}")->with('success', "$count attachment(s) added.");
+    }
+
+    /**
+     * POST /documents/{id}/notes: attach a note to the document.
+     */
+    public function addNote(Request $request, string $id): Response
+    {
+        [$document, $user] = $this->viewable((int) $id);
+        $data = $this->validate($request, ['note_body' => 'required|max:' . DocumentNoteService::MAX_LENGTH], ['note_body' => 'Note']);
+
+        try {
+            (new DocumentNoteService())->add((int) $document['id'], (string) $data['note_body'], $user);
+        } catch (ServiceException $e) {
+            return $this->failed($request, $e, "/documents/{$document['id']}");
+        }
+
+        return Response::redirect("/documents/{$document['id']}")->with('success', 'Note added to the document.');
     }
 
     /**

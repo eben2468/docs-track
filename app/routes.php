@@ -93,6 +93,10 @@ return static function (Router $router): void {
             $router->post('/notifications/{id:\d+}/read', [NotificationController::class, 'read']);
             $router->get('/api/notifications/unread-count', [NotificationController::class, 'unreadCount']);
             $router->post('/documents/{id:\d+}/attachments', [DocumentController::class, 'attachments']);
+            $router->post('/documents/{id:\d+}/notes', [DocumentController::class, 'addNote']);
+            $router->get('/attachments/{id:\d+}/view', [AttachmentController::class, 'show']);
+            $router->get('/attachments/{id:\d+}/file', [AttachmentController::class, 'inline']);
+            $router->post('/attachments/{id:\d+}/versions', [AttachmentController::class, 'uploadVersion']);
             $router->get('/attachments/{id:\d+}/download', [AttachmentController::class, 'download']);
             $router->post('/attachments/{id:\d+}/visibility', [AttachmentController::class, 'visibility'], ['role:admin']);
 

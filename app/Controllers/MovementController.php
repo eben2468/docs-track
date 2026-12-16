@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Models\Document;
 use App\Models\DocumentMovement;
 use App\Policies\DocumentPolicy;
+use App\Services\DocumentNoteService;
 use App\Services\MovementService;
 use App\Services\ServiceException;
 use Core\Auth;
@@ -31,13 +32,15 @@ final class MovementController extends Controller
             'to_user_id' => 'integer',
             'note' => 'required|max:500',
             'due_date' => 'date',
-        ], ['to_department_id' => 'Destination department', 'to_user_id' => 'Recipient', 'note' => 'Action note', 'due_date' => 'Due date']);
+            'document_note' => 'max:' . DocumentNoteService::MAX_LENGTH,
+        ], ['document_note' => 'Note', 'to_department_id' => 'Destination department', 'to_user_id' => 'Recipient', 'note' => 'Action note', 'due_date' => 'Due date']);
 
         $input = [
             'to_department_id' => (int) $data['to_department_id'],
             'to_user_id' => $data['to_user_id'] === null ? null : (int) $data['to_user_id'],
             'note' => (string) $data['note'],
             'due_date' => $data['due_date'],
+            'document_note' => $data['document_note'],
         ];
 
         $service = new MovementService();

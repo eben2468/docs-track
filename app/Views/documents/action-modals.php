@@ -57,6 +57,13 @@ $isForward = $document['status'] === 'received';
                         </datalist>
                         <?= feedback('note') ?>
                     </div>
+                    <div class="mb-3">
+                        <label for="document_note" class="form-label">Note to attach <span class="text-body-secondary small">(optional)</span></label>
+                        <textarea class="form-control<?= invalid('document_note') ?>" id="document_note" name="document_note" rows="3"
+                                  maxlength="<?= e(\App\Services\DocumentNoteService::MAX_LENGTH) ?>" aria-describedby="documentNoteHelp"><?= e(old('document_note')) ?></textarea>
+                        <div id="documentNoteHelp" class="form-text">For longer comments. It stays with the document for every department it goes to.</div>
+                        <?= feedback('document_note') ?>
+                    </div>
                     <div>
                         <label for="due_date" class="form-label">Due date</label>
                         <input type="date" class="form-control<?= invalid('due_date') ?>" id="due_date" name="due_date"

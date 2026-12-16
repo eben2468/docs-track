@@ -114,6 +114,42 @@ final class DocumentService
     }
 
     /**
+     * Upload a new copy of an attached file (for example after signing it). The new copy
+     * becomes the current version; earlier ones are kept. Returns the new attachment's ID.
+     *
+     * @param list<array{name: string, tmp_name: string, error: int, size: int}> $files Exactly one file
+     * @param array<string, mixed> $user
+     */
+    public function addAttachmentVersion(int $attachmentId, array $files, array $user): int
+    {
+        if (count($files) !== 1) {
+            throw new ServiceException('Please choose one file: the signed or updated copy.');
+        }
+        $this->assertValidFiles($files);
+        $stored = [];
+
+        try {
+            return $this->db->transaction(function () use ($attachmentId, $files, $user, &$stored): int {
+                $replaced = $this->attachments->find($attachmentId) ?? throw new ServiceException('Attachment not found.');
+                $documentId = (int) $replaced['document_id'];
+                $document = $this->documents->lockForUpdate($documentId) ?? throw new ServiceException('Document not found.');
+                if (!$this->policy->canEdit($user, $document)) {
+                    throw new ServiceException('Only the department holding this document can upload a new copy, and only before it is completed.');
+                }
+                $rootId = (int) ($replaced['version_of'] ?? $replaced['id']);
+                if ($this->attachments->currentVersionId($rootId) !== $attachmentId) {
+                    throw new ServiceException('This is no longer the latest copy of the file. Download the latest copy and make your changes there.');
+                }
+
+                return $this->storeAttachments($documentId, $files, $user, $stored, $rootId)[0];
+            });
+        } catch (Throwable $e) {
+            $this->removeFiles($stored);
+            throw $e;
+        }
+    }
+
+    /**
      * Void a draft registered in error (creator or admin). Spec §4.2: draft → cancelled.
      *
      * @param array<string, mixed> $user
@@ -177,23 +213,30 @@ final class DocumentService
      * @param list<array{name: string, tmp_name: string, error: int, size: int}> $files
      * @param array<string, mixed> $user
      * @param list<string> $stored
+     * @param int|null $versionOf First copy's ID when the files are new versions of it
+     * @return list<int> New attachment IDs
      */
-    private function storeAttachments(int $documentId, array $files, array $user, array &$stored): void
+    private function storeAttachments(int $documentId, array $files, array $user, array &$stored, ?int $versionOf = null): array
     {
+        $ids = [];
         foreach ($files as $file) {
             $saved = $this->uploads->store($file);
             $stored[] = $saved['stored_path'];
 
             $attachmentId = $this->attachments->insert($saved + [
                 'document_id' => $documentId,
+                'version_of' => $versionOf,
                 'uploaded_by' => (int) $user['id'],
             ]);
-            $this->audit->log('attachment.uploaded', [
+            $ids[] = $attachmentId;
+            $this->audit->log($versionOf === null ? 'attachment.uploaded' : 'attachment.version_uploaded', [
                 'attachment_id' => $attachmentId,
                 'name' => $saved['original_name'],
                 'size_bytes' => $saved['size_bytes'],
-            ], $documentId, (int) $user['id']);
+            ] + ($versionOf === null ? [] : ['version_of' => $versionOf]), $documentId, (int) $user['id']);
         }
+
+        return $ids;
     }
 
     /**

@@ -1,11 +1,12 @@
 <?php
 /**
  * Document detail (FR-8): where it is and for how long, available actions, metadata,
- * attachments, the departments visited and the movement timeline.
+ * attachments, notes, the departments visited and the movement timeline.
  * Two columns on desktop (details + actions left, timeline right), stacked on mobile.
  *
  * @var array<string, mixed> $document
- * @var list<array<string, mixed>> $attachments
+ * @var list<array<string, mixed>> $attachments Current version of each file, with its earlier versions
+ * @var list<array<string, mixed>> $notes Oldest first
  * @var list<array<string, mixed>> $history Movements, newest first
  * @var array<string, mixed>|null $openMovement The movement awaiting receipt (with names)
  * @var array<string, mixed>|null $cameFromDepartment
@@ -18,9 +19,6 @@
  */
 $id = (int) $document['id'];
 $formatLabels = ['physical' => 'Physical', 'digital' => 'Digital', 'both' => 'Physical & digital'];
-$humanSize = static function (int $bytes): string {
-    return $bytes >= 1048576 ? number_format($bytes / 1048576, 1) . ' MB' : max(1, (int) round($bytes / 1024)) . ' KB';
-};
 $isForward = $document['status'] === 'received';
 $hasActions = $can['send'] || $can['receive'] || $can['return'] || $can['recall'] || $can['complete'] || $can['cancel'];
 
@@ -200,65 +198,13 @@ $stuck = $openMovement !== null && seconds_since($openMovement['sent_at']) > $al
             </div>
         </div>
 
-        <div class="card shadow-sm mb-4" id="attachments">
-            <div class="card-header bg-body d-flex justify-content-between align-items-center">
-                <h2 class="h6 mb-0">Attachments</h2>
-                <span class="badge text-bg-light border"><?= count($attachments) ?></span>
-            </div>
-            <?php if ($attachments === []): ?>
-                <div class="card-body small text-body-secondary">No attachments.</div>
-            <?php else: ?>
-                <ul class="list-group list-group-flush">
-                    <?php foreach ($attachments as $a):
-                        $icon = match (true) {
-                            str_contains($a['mime_type'], 'pdf') => 'file-earmark-pdf',
-                            str_starts_with($a['mime_type'], 'image/') => 'file-earmark-image',
-                            str_contains($a['mime_type'], 'spreadsheet') => 'file-earmark-spreadsheet',
-                            default => 'file-earmark-word',
-                        };
-                        $hidden = (int) $a['is_hidden'] === 1; ?>
-                        <li class="list-group-item d-flex align-items-center gap-2<?= $hidden ? ' bg-body-tertiary' : '' ?>">
-                            <i class="bi bi-<?= $icon ?> fs-5 text-body-secondary" aria-hidden="true"></i>
-                            <div class="flex-grow-1 min-w-0">
-                                <a class="text-break" href="<?= e(url("/attachments/{$a['id']}/download")) ?>"><?= e($a['original_name']) ?></a>
-                                <div class="small text-body-secondary">
-                                    <?= e($humanSize((int) $a['size_bytes'])) ?> · <?= e($a['uploaded_by_name']) ?> · <?= e(format_datetime($a['created_at'], 'j M Y')) ?>
-                                    <?php if ($hidden): ?><span class="badge text-bg-secondary ms-1">Hidden</span><?php endif; ?>
-                                </div>
-                            </div>
-                            <?php if ($can['manageHidden']): ?>
-                                <form method="post" action="<?= e(url("/attachments/{$a['id']}/visibility")) ?>"
-                                      data-confirm="<?= $hidden ? 'Make this attachment visible again?' : 'Hide this attachment from everyone except administrators? The file is kept.' ?>"
-                                      data-confirm-button="<?= $hidden ? 'Unhide' : 'Hide' ?>">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="hidden" value="<?= $hidden ? '0' : '1' ?>">
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="<?= $hidden ? 'Unhide' : 'Hide' ?>">
-                                        <i class="bi <?= $hidden ? 'bi-eye' : 'bi-eye-slash' ?>" aria-hidden="true"></i>
-                                        <span class="visually-hidden"><?= $hidden ? 'Unhide' : 'Hide' ?> <?= e($a['original_name']) ?></span>
-                                    </button>
-                                </form>
-                            <?php endif; ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-
-            <?php if ($can['edit']): ?>
-                <div class="card-footer bg-body">
-                    <form method="post" action="<?= e(url("/documents/$id/attachments")) ?>" enctype="multipart/form-data" novalidate>
-                        <?= csrf_field() ?>
-                        <label for="attachments_input" class="form-label small mb-1">Add attachments</label>
-                        <div class="input-group input-group-sm has-validation">
-                            <input type="file" class="form-control<?= invalid('attachments') ?>" id="attachments_input" name="attachments[]" multiple
-                                   accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx">
-                            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-upload" aria-hidden="true"></i> Upload</button>
-                            <?= feedback('attachments') ?>
-                        </div>
-                        <div class="form-text">PDF, JPG, PNG, DOCX, XLSX · up to <?= e(\App\Services\UploadService::MAX_FILES) ?> files, <?= e($maxUploadMb) ?> MB each.</div>
-                    </form>
-                </div>
-            <?php endif; ?>
-        </div>
+        <?= partial('documents/attachments-card', [
+            'document' => $document,
+            'attachments' => $attachments,
+            'can' => $can,
+            'maxUploadMb' => $maxUploadMb,
+        ]) ?>
+        <?= partial('documents/notes-card', ['document' => $document, 'notes' => $notes, 'can' => $can]) ?>
     </div>
 
     <div class="col-lg-7">
