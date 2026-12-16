@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     'name' => env('APP_NAME', 'VVU Document Tracking System'),
     'env' => env('APP_ENV', 'production'),
-    'debug' => (bool) env('APP_DEBUG', false),
+    // Never on in production, even if APP_DEBUG=true is left in .env (it would expose stack traces).
+    'debug' => (bool) env('APP_DEBUG', false) && env('APP_ENV', 'production') !== 'production',
     'url' => rtrim((string) env('APP_URL', 'http://localhost:8000'), '/'),
     'timezone' => env('APP_TIMEZONE', 'Africa/Accra'),
     // Secret used to encrypt stored secrets (the SMTP password saved in Admin > Settings).
