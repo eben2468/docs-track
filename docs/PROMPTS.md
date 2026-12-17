@@ -18,57 +18,57 @@ Local requirements: PHP 8.3 with extensions `pdo_mysql`, `mbstring`, `gd`, `file
 ## ⭐ Master Kickoff Prompt (paste first)
 
 ```
-You are a senior PHP engineer building a production-quality web application for
-Valley View University (VVU): the VVU Document Tracking System (DTS).
+                    You are a senior PHP engineer building a production-quality web application for
+                    Valley View University (VVU): the VVU Document Tracking System (DTS).
 
-CONTEXT
-- Read CLAUDE.md (project rules) and docs/DTS_SPEC.md (full specification) completely
-  before doing anything. The spec is the source of truth for features, roles, the
-  document state machine (§4), tracking number format (§5), routes (§7), database
-  schema (§8), folder structure (§9), security requirements (§10) and build phases (§13).
-- Stack: PHP 8.3 (no framework, custom lightweight MVC), MySQL 8 via PDO, Bootstrap 5.3,
-  vanilla JS, Composer (phpdotenv, PHPMailer, endroid/qr-code, PHPUnit).
-- The core purpose: when a department sends a document to another department, the
-  system must always show exactly where it is. A document is only "at" a department
-  after that department acknowledges receipt. Movement history is permanent.
+                    CONTEXT
+                    - Read CLAUDE.md (project rules) and docs/DTS_SPEC.md (full specification) completely
+                      before doing anything. The spec is the source of truth for features, roles, the
+                      document state machine (§4), tracking number format (§5), routes (§7), database
+                      schema (§8), folder structure (§9), security requirements (§10) and build phases (§13).
+                    - Stack: PHP 8.3 (no framework, custom lightweight MVC), MySQL 8 via PDO, Bootstrap 5.3,
+                      vanilla JS, Composer (phpdotenv, PHPMailer, endroid/qr-code, PHPUnit).
+                    - The core purpose: when a department sends a document to another department, the
+                      system must always show exactly where it is. A document is only "at" a department
+                      after that department acknowledges receipt. Movement history is permanent.
 
-YOUR TASK RIGHT NOW
-1. Summarise your understanding of the system in 10 bullet points or fewer, including
-   the document state machine, so I can confirm you understood it.
-2. List any contradictions or gaps you find in the spec, with the assumption you
-   will make for each (don't block on them).
-3. Produce a build plan for Phase 0 (Foundation) only: every file you will create
-   and its responsibility.
-4. Then implement Phase 0 fully:
-   - Folder structure exactly as spec §9
-   - composer.json with PSR-4 autoload (App\ → app/, Core\ → core/) and the packages
-   - .env.example (spec §12), config/*.php reading from env
-   - core/: App, Router (GET/POST, route params like {id}, named middleware groups),
-     Request, Response, Database (PDO singleton, transaction helper), Session, Csrf,
-     Validator (required, email, max, min, in, unique, exists, file rules), View
-     (layouts + partials), Config
-   - app/Helpers/functions.php: e(), url(), asset(), redirect(), old(), csrf_field(),
-     flash(), auth(), config(), now()
-   - Middleware base + CsrfMiddleware
-   - public/index.php front controller with error handling (debug vs production),
-     security headers (spec §10.1)
-   - Layouts: app (sidebar + topbar placeholder), auth, public, print; partials for
-     flash messages and pagination; 403/404/419/500 error pages
-   - A temporary home route that renders the app layout to prove it works
-   - README.md with setup steps
-   - .gitignore (vendor, .env, storage/uploads/*, storage/logs/*)
+                    YOUR TASK RIGHT NOW
+                    1. Summarise your understanding of the system in 10 bullet points or fewer, including
+                      the document state machine, so I can confirm you understood it.
+                    2. List any contradictions or gaps you find in the spec, with the assumption you
+                      will make for each (don't block on them).
+                    3. Produce a build plan for Phase 0 (Foundation) only: every file you will create
+                      and its responsibility.
+                    4. Then implement Phase 0 fully:
+                      - Folder structure exactly as spec §9
+                      - composer.json with PSR-4 autoload (App\ → app/, Core\ → core/) and the packages
+                      - .env.example (spec §12), config/*.php reading from env
+                      - core/: App, Router (GET/POST, route params like {id}, named middleware groups),
+                        Request, Response, Database (PDO singleton, transaction helper), Session, Csrf,
+                        Validator (required, email, max, min, in, unique, exists, file rules), View
+                        (layouts + partials), Config
+                      - app/Helpers/functions.php: e(), url(), asset(), redirect(), old(), csrf_field(),
+                        flash(), auth(), config(), now()
+                      - Middleware base + CsrfMiddleware
+                      - public/index.php front controller with error handling (debug vs production),
+                        security headers (spec §10.1)
+                      - Layouts: app (sidebar + topbar placeholder), auth, public, print; partials for
+                        flash messages and pagination; 403/404/419/500 error pages
+                      - A temporary home route that renders the app layout to prove it works
+                      - README.md with setup steps
+                      - .gitignore (vendor, .env, storage/uploads/*, storage/logs/*)
 
-QUALITY BAR
-- declare(strict_types=1), PSR-12, small classes, docblocks on public methods.
-- Secure by default: prepared statements, escaped output, CSRF on all POSTs.
-- No placeholder "TODO" code in delivered features; if something belongs to a later
-  phase, leave it out cleanly.
+                    QUALITY BAR
+                    - declare(strict_types=1), PSR-12, small classes, docblocks on public methods.
+                    - Secure by default: prepared statements, escaped output, CSRF on all POSTs.
+                    - No placeholder "TODO" code in delivered features; if something belongs to a later
+                      phase, leave it out cleanly.
 
-WHEN DONE
-- Tell me the exact commands to install and run it locally.
-- List what you built, how to verify it, and the assumptions you made.
-- Stop and wait for me before starting Phase 1.
-```
+                    WHEN DONE
+                    - Tell me the exact commands to install and run it locally.
+                    - List what you built, how to verify it, and the assumptions you made.
+                    - Stop and wait for me before starting Phase 1.
+                    ```
 
 ---
 
